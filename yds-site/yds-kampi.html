@@ -1,0 +1,587 @@
+<title>YDS Kampı</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--card2:#273449;--txt:#e2e8f0;--mut:#94a3b8;--acc:#38bdf8;--ok:#22c55e;--bad:#ef4444;--yel:#facc15;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+header{padding:18px 16px 8px;text-align:center}
+header h1{font-size:1.6rem}
+header h1 span{color:var(--acc)}
+header p{color:var(--mut);font-size:.9rem;margin-top:4px}
+.user{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:10px;flex-wrap:wrap}
+.user select,.user input{background:var(--card);color:var(--txt);border:1px solid #334155;border-radius:8px;padding:6px 10px;font-size:.9rem}
+nav{position:fixed;bottom:0;left:0;right:0;background:#0b1222;border-top:1px solid #334155;display:flex;justify-content:space-around;z-index:10;padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+nav button{flex:1;background:none;border:none;color:var(--mut);padding:10px 2px;font-size:.72rem;cursor:pointer}
+nav button b{display:block;font-size:1.3rem}
+nav button.on{color:var(--acc)}
+main{max-width:720px;margin:0 auto;padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.sec{display:none}.sec.on{display:block}
+.card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:12px}
+.card h2{font-size:1.1rem;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stat{background:var(--card2);border-radius:12px;padding:12px;text-align:center}
+.stat .n{font-size:1.8rem;font-weight:700;color:var(--acc)}
+.stat .l{font-size:.8rem;color:var(--mut)}
+.btn{background:var(--acc);color:#04263a;border:none;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;font-size:.95rem}
+.btn.g{background:var(--card2);color:var(--txt)}
+.btn.ok{background:var(--ok);color:#052e12}.btn.bad{background:var(--bad);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.flash{perspective:1000px;height:220px;cursor:pointer;margin:10px 0}
+.fi{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.flash.flip .fi{transform:rotateY(180deg)}
+.fs{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center}
+.front{background:linear-gradient(135deg,#0ea5e9,#6366f1)}
+.back{background:linear-gradient(135deg,#22c55e,#0d9488);transform:rotateY(180deg)}
+.fs .w{font-size:2rem;font-weight:800}
+.fs .s{font-size:.9rem;opacity:.9;margin-top:8px;font-style:italic}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button{background:var(--card2);color:var(--txt);border:1px solid #334155;border-radius:20px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+.tabs button.on{background:var(--acc);color:#04263a;border-color:var(--acc)}
+.q{font-size:1.05rem;line-height:1.5;margin-bottom:12px}
+.opt{display:block;width:100%;text-align:left;background:var(--card2);color:var(--txt);border:1px solid #334155;border-radius:10px;padding:11px 12px;margin-bottom:8px;cursor:pointer;font-size:.95rem}
+.opt.ok{background:#14532d;border-color:var(--ok)}.opt.bad{background:#7f1d1d;border-color:var(--bad)}
+.exp{background:#0b3b52;border-left:4px solid var(--acc);padding:10px;border-radius:8px;font-size:.9rem;margin-top:6px}
+.bar{height:8px;background:var(--card2);border-radius:8px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+td,th{padding:7px 6px;border-bottom:1px solid #334155;text-align:left;vertical-align:top}
+th{color:var(--acc)}
+.tag{display:inline-block;font-size:.72rem;padding:2px 8px;border-radius:10px;background:#334155;color:var(--mut)}
+.big{font-size:3.4rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;margin:10px 0}
+ul.tips{padding-left:18px;line-height:1.7;font-size:.93rem}
+details{background:var(--card2);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+summary{cursor:pointer;font-weight:600}
+details p,details table{margin-top:8px;font-size:.9rem;line-height:1.55}
+.mut{color:var(--mut);font-size:.85rem}
+input[type=date],input[type=number]{background:var(--card2);color:var(--txt);border:1px solid #334155;border-radius:8px;padding:7px}
+.board div{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #334155}
+</style>
+<header>
+  <h1>🎯 YDS <span>Kampı</span></h1>
+  <p>Son gün tekrar modu · Yarın sınav, başarılar! 🍀</p>
+</header>
+
+<main>
+<!-- ANA SAYFA -->
+<section class="sec on" id="home">
+  <div class="card">
+    <h2>⏳ Sınava kalan süre</h2>
+    <div class="big" id="countdown">--</div>
+    <p class="mut" style="text-align:center">22 Kasım · 10:15 · 180 dk (saati sınav giriş belgenden teyit et)</p>
+  </div>
+  <div class="card">
+    <h2>🌙 Bu akşamın planı (max 2-3 saat)</h2>
+    <ul class="tips">
+      <li><b>1.</b> 📚 <i>Gramer</i> sekmesinden bağlaç tablolarına 20 dk göz at</li>
+      <li><b>2.</b> 🃏 Kelime kartlarını hızlıca geç, bilmediklerini tekrarla (30 dk)</li>
+      <li><b>3.</b> 📝 Mini denemeyi çöz, yanlışların açıklamasını oku (35 dk)</li>
+      <li><b>4.</b> 🗺 <i>Strateji</i>'deki süre planını ezberle</li>
+      <li><b>5.</b> 😴 Yeni konu açma, erken yat. Uyku > son dakika kelime!</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>🎒 Sınav sabahı kontrol listesi</h2>
+    <div id="checklist"></div>
+  </div>
+</section>
+
+<!-- KELİMELER -->
+<section class="sec" id="words">
+  <div class="card">
+    <h2>🃏 Kelime Kartları</h2>
+    <div class="tabs" id="deckTabs"></div>
+    <div class="row"><span class="tag" id="cardPos"></span><label class="mut"><input type="checkbox" id="hideKnown" checked> Bildiklerimi gizle</label></div>
+    <div class="flash" id="flash" onclick="this.classList.toggle('flip')">
+      <div class="fi">
+        <div class="fs front"><div class="w" id="fWord"></div><div class="s">Çevirmek için dokun</div></div>
+        <div class="fs back"><div class="w" id="fMean" style="font-size:1.5rem"></div><div class="s" id="fEx"></div></div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center">
+      <button class="btn bad" onclick="markCard(false)">🔁 Tekrar</button>
+      <button class="btn ok" onclick="markCard(true)">✓ Biliyorum</button>
+      <button class="btn g" onclick="shuffleDeck()">🔀 Karıştır</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>📖 Tüm liste</h2>
+    <input id="search" placeholder="Ara..." style="width:100%;margin-bottom:8px;background:var(--card2);color:var(--txt);border:1px solid #334155;border-radius:8px;padding:8px">
+    <table id="wordTable"></table>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section class="sec" id="quiz">
+  <div class="card">
+    <h2>🧠 Quiz</h2>
+    <div class="tabs" id="quizTabs">
+      <button data-m="vocab" class="on">Kelime</button>
+      <button data-m="conj">Bağlaç</button>
+      <button data-m="phr">Phrasal Verb</button>
+      <button data-m="gram">Gramer</button>
+      <button data-m="mix">Karışık</button>
+    </div>
+    <div class="row mut"><span id="qScore">Doğru: 0 · Yanlış: 0</span></div>
+    <div class="bar"><i id="qBar"></i></div>
+    <div id="qBox"></div>
+  </div>
+</section>
+
+<!-- GRAMER -->
+<section class="sec" id="gram">
+  <div class="card">
+    <h2>📚 Bağlaçlar (YDS'nin kalbi)</h2>
+    <details open><summary>Zıtlık – Contrast</summary>
+      <table><tr><th>Bağlaç</th><th>Anlam</th><th>Yapı</th></tr>
+      <tr><td>although / even though / though</td><td>-e rağmen</td><td>+ cümle</td></tr>
+      <tr><td>despite / in spite of</td><td>-e rağmen</td><td>+ isim / V-ing</td></tr>
+      <tr><td>whereas / while</td><td>oysa, -iken</td><td>+ cümle</td></tr>
+      <tr><td>however / nevertheless / nonetheless</td><td>ancak, yine de</td><td>; however, + cümle</td></tr>
+      <tr><td>yet / but / still</td><td>fakat, yine de</td><td>+ cümle</td></tr></table>
+    </details>
+    <details><summary>Sebep – Sonuç</summary>
+      <table><tr><th>Bağlaç</th><th>Anlam</th><th>Yapı</th></tr>
+      <tr><td>because / since / as / now that</td><td>çünkü, -dığı için</td><td>+ cümle</td></tr>
+      <tr><td>because of / due to / owing to / on account of</td><td>-den dolayı</td><td>+ isim</td></tr>
+      <tr><td>therefore / thus / hence / consequently</td><td>bu yüzden</td><td>; therefore, + cümle</td></tr>
+      <tr><td>so ... that / such a ... that</td><td>o kadar ... ki</td><td>so + sıfat + that</td></tr></table>
+    </details>
+    <details><summary>Amaç</summary>
+      <table><tr><th>Bağlaç</th><th>Anlam</th><th>Yapı</th></tr>
+      <tr><td>so that / in order that</td><td>-sın diye</td><td>+ cümle (can/could/will)</td></tr>
+      <tr><td>in order to / so as to</td><td>-mek için</td><td>+ V1</td></tr>
+      <tr><td>for fear that / lest</td><td>-mesin diye</td><td>+ cümle</td></tr></table>
+    </details>
+    <details><summary>Koşul</summary>
+      <table><tr><th>Bağlaç</th><th>Anlam</th><th>Yapı</th></tr>
+      <tr><td>unless</td><td>-medikçe (= if not)</td><td>+ olumlu cümle</td></tr>
+      <tr><td>provided (that) / providing / as long as</td><td>şartıyla, sürece</td><td>+ cümle</td></tr>
+      <tr><td>in case</td><td>ihtimaline karşı</td><td>+ cümle</td></tr>
+      <tr><td>otherwise</td><td>aksi halde</td><td>; otherwise, + cümle</td></tr>
+      <tr><td>whether ... or not</td><td>-se de -mese de</td><td>+ cümle</td></tr></table>
+    </details>
+    <details><summary>Ekleme & Zaman</summary>
+      <table><tr><th>Bağlaç</th><th>Anlam</th></tr>
+      <tr><td>moreover / furthermore / in addition / besides</td><td>ayrıca, üstelik</td></tr>
+      <tr><td>not only ... but also</td><td>sadece ... değil aynı zamanda</td></tr>
+      <tr><td>as soon as / once</td><td>-ir -mez</td></tr>
+      <tr><td>by the time</td><td>-diği zamana kadar (Past Perfect / Future Perfect ile)</td></tr>
+      <tr><td>until / till</td><td>-e kadar</td></tr>
+      <tr><td>whereby</td><td>ki bununla, vasıtasıyla</td></tr></table>
+    </details>
+  </div>
+  <div class="card">
+    <h2>⏱ Zamanlar – YDS İpuçları</h2>
+    <details><summary>Zaman ifadesi = cevabın anahtarı</summary>
+      <table><tr><th>İfade</th><th>Zaman</th></tr>
+      <tr><td>since 1990 / for the last 10 years / so far / recently</td><td>Present Perfect (has/have V3)</td></tr>
+      <tr><td>in 1990 / ago / last year</td><td>Simple Past</td></tr>
+      <tr><td>by the time + past / before + past</td><td>Past Perfect (had V3)</td></tr>
+      <tr><td>by 2030 / by the end of this century</td><td>Future Perfect (will have V3)</td></tr>
+      <tr><td>over the past decades / in recent years</td><td>Present Perfect (Continuous)</td></tr></table>
+    </details>
+    <details><summary>Passive (Edilgen) — akademik metinlerde çok çıkar</summary>
+      <p>Özne eylemi yapmıyorsa → passive. <i>"The disease <b>was first described</b> in 1817."</i><br>Modal passive: <b>can be done, must have been done</b>.</p>
+    </details>
+    <details><summary>Relative Clauses</summary>
+      <p><b>which/that</b> → nesne, <b>who</b> → insan, <b>whose</b> → sahiplik, <b>where</b> → yer, <b>when</b> → zaman.<br>Virgülden sonra <b>that</b> gelmez! <b>"in which / of whom / by which"</b> = edat + relative.</p>
+    </details>
+    <details><summary>If Clauses</summary>
+      <p>Type 1: If + present, will V1<br>Type 2: If + past, would V1<br>Type 3: If + had V3, would have V3<br>Mixed: If + had V3, would V1 (şimdiki sonuç)<br>Devrik: <b>Had</b> I known = If I had known / <b>Were</b> it not for = If it were not for</p>
+    </details>
+  </div>
+</section>
+
+<!-- STRATEJİ -->
+<section class="sec" id="strat">
+  <div class="card">
+    <h2>🗺 Sınav Yapısı</h2>
+    <p class="mut">80 soru · 180 dakika · Her soru 1.25 puan · Yanlış doğruyu götürmez!</p>
+    <table style="margin-top:8px">
+      <tr><th>Bölüm</th><th>Soru</th><th>İpucu</th></tr>
+      <tr><td>Kelime / Phrasal</td><td>~6</td><td>Collocation'a bak, cümlenin tonunu yakala</td></tr>
+      <tr><td>Gramer</td><td>~10</td><td>Önce zaman ifadesini bul</td></tr>
+      <tr><td>Cloze test</td><td>~10</td><td>Paragraf bütünlüğüne bak</td></tr>
+      <tr><td>Cümle tamamlama</td><td>~10</td><td>Bağlaç + zaman uyumu</td></tr>
+      <tr><td>Çeviri (EN↔TR)</td><td>~6</td><td>Önce yüklemi ve bağlacı eşle</td></tr>
+      <tr><td>Okuma</td><td>~20</td><td>Önce soruyu oku, sonra paragrafı</td></tr>
+      <tr><td>Diyalog / Anlamca yakın</td><td>~8</td><td>Anlam kaymasını avla</td></tr>
+      <tr><td>Paragraf tamamlama</td><td>~5</td><td>Öncesi-sonrası bağlantısı</td></tr>
+      <tr><td>Anlam bütünlüğünü bozan</td><td>~5</td><td>Konudan sapan cümleyi bul</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h2>💡 Altın Kurallar</h2>
+    <ul class="tips">
+      <li><b>Boş bırakma!</b> Yanlış götürmüyor, her soruyu işaretle.</li>
+      <li>Okuma'ya en az <b>60-70 dk</b> ayır; önce kolay bölümleri bitir.</li>
+      <li>Çeviride şıklar arasında <b>zaman ve bağlaç</b> farkına bak, eleyerek git.</li>
+      <li>Her gün <b>20 kelime + 20 soru + 1 paragraf</b> = sürdürülebilir tempo.</li>
+      <li>Bir soruda 2 dakikadan fazla takılırsan işaretle, geç, sona bırak.</li>
+      <li>"Anlam bütünlüğünü bozan" sorusunda cümleler aynı konudan bahsedip <b>farklı odak</b>a kayıyorsa o çeldiricidir.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>⏱ Sınavda süre planı (180 dk)</h2>
+    <table>
+      <tr><td>10:15–10:35</td><td>Kelime + gramer + edat (~16 soru, hızlı geç)</td></tr>
+      <tr><td>10:35–11:00</td><td>Cloze test + cümle tamamlama</td></tr>
+      <tr><td>11:00–11:25</td><td>Çeviriler (önce bağlaç ve zaman eşle)</td></tr>
+      <tr><td>11:25–12:35</td><td>📖 Okuma paragrafları (en büyük blok)</td></tr>
+      <tr><td>12:35–13:00</td><td>Diyalog, anlamca yakın, paragraf tamamlama, bozan cümle</td></tr>
+      <tr><td>13:00–13:15</td><td>✏️ Optiği kontrol et, <b>boş kalanları mutlaka işaretle</b></td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ÇIKMIŞ / DENEME -->
+<section class="sec" id="past">
+  <div class="card">
+    <h2>📂 Resmi Çıkmış Sorular (ÖSYM)</h2>
+    <p class="mut">ÖSYM soruların telif hakkını kendinde tutuyor, o yüzden orijinal kitapçıklara buradan resmi sitesinden ulaşabilirsiniz:</p>
+    <ul class="tips" style="margin-top:8px">
+      <li><a style="color:var(--acc)" target="_blank" href="https://osym.gov.tr/SinavGrubu/Menu/965">ÖSYM YDS sınav sayfası (tüm dönemler)</a></li>
+      <li><a style="color:var(--acc)" target="_blank" href="https://osym.gov.tr/2025yds1-temel-soru-kitapciklarinin-yayimlanmasi-10">2025-YDS/1 temel soru kitapçıkları</a></li>
+      <li><a style="color:var(--acc)" target="_blank" href="https://osym.gov.tr/2019yds1-temel-soru-kitapciklarinin-yayimlanmasi-10">2019-YDS/1 temel soru kitapçıkları</a></li>
+      <li><a style="color:var(--acc)" target="_blank" href="https://osym.gov.tr/2014yds-temel-soru-kitapciklarinin-yayinlanmasi-10">2014-YDS kitapçıkları</a></li>
+    </ul>
+    <p class="mut" style="margin-top:6px">💡 Bu akşam tam deneme çözme, yorulursun. Son kitapçıktan sadece okuma paragrafı ya da çeviri sorularına göz at.</p>
+  </div>
+  <div class="card">
+    <h2>📝 ÇS Tarzı Mini Deneme <span class="tag">15 soru · çıkmış soru formatında</span></h2>
+    <p class="mut">Sorular gerçek YDS soru tiplerinin birebir formatında hazırlandı: kelime, gramer, cloze, cümle tamamlama, çeviri, okuma, diyalog, anlamca en yakın, paragraf tamamlama, anlam bütünlüğünü bozan.</p>
+    <div class="row" style="margin:10px 0"><span class="tag" id="exTime">⏱ 00:00</span><span class="tag" id="exProg">0/15 cevaplandı</span></div>
+    <div id="exBox"></div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn" onclick="finishExam()">✅ Bitir ve Puanla</button>
+      <button class="btn g" onclick="startExam()">↺ Yeniden</button>
+    </div>
+    <div id="exRes"></div>
+  </div>
+</section>
+
+<!-- ODAK -->
+<section class="sec" id="focus">
+  <div class="card" style="text-align:center">
+    <h2>🍅 Odak Sayacı</h2>
+    <div class="tabs" style="justify-content:center" id="timerTabs">
+      <button data-t="25" class="on">Pomodoro 25dk</button>
+      <button data-t="50">Derin 50dk</button>
+      <button data-t="180">Deneme 180dk</button>
+      <button data-t="5">Mola 5dk</button>
+    </div>
+    <div class="big" id="timer">25:00</div>
+    <div class="row" style="justify-content:center">
+      <button class="btn" id="tStart" onclick="toggleTimer()">▶ Başlat</button>
+      <button class="btn g" onclick="resetTimer()">↺ Sıfırla</button>
+    </div>
+    <p class="mut" style="margin-top:10px">Deneme modunda: soru başına ~2 dk 15 sn düşer.</p>
+  </div>
+</section>
+</main>
+
+<nav>
+  <button class="on" data-s="home"><b>🏠</b>Ana</button>
+  <button data-s="words"><b>🃏</b>Kelime</button>
+  <button data-s="quiz"><b>🧠</b>Quiz</button>
+  <button data-s="gram"><b>📚</b>Gramer</button>
+  <button data-s="past"><b>📝</b>Deneme</button>
+  <button data-s="strat"><b>🗺</b>Strateji</button>
+</nav>
+
+<script>
+// ---------- DATA ----------
+const WORDS=[
+["abandon","terk etmek, vazgeçmek","They had to abandon the project."],
+["abundant","bol, bereketli","Fish are abundant in these waters."],
+["accurate","doğru, kesin","Accurate data is essential."],
+["acquire","edinmek, kazanmak","Children acquire language quickly."],
+["adequate","yeterli","There is no adequate evidence."],
+["adverse","olumsuz, ters","Adverse weather delayed the flight."],
+["allocate","tahsis etmek, ayırmak","Funds were allocated to research."],
+["alter","değiştirmek","Climate change alters ecosystems."],
+["ambiguous","belirsiz, muğlak","The results were ambiguous."],
+["anticipate","öngörmek, beklemek","We anticipate a rise in prices."],
+["apparent","açık, görünürdeki","For no apparent reason."],
+["assess","değerlendirmek","Doctors assess the risk."],
+["attain","ulaşmak, elde etmek","She attained her goals."],
+["beneficial","faydalı","Exercise is beneficial to health."],
+["collapse","çökmek","The economy collapsed in 1929."],
+["compelling","ikna edici, zorlayıcı","There is compelling evidence."],
+["comprehensive","kapsamlı","A comprehensive study."],
+["considerable","hatırı sayılır, büyük","A considerable amount of money."],
+["constrain","kısıtlamak","Growth is constrained by costs."],
+["contradict","çelişmek, yalanlamak","The findings contradict the theory."],
+["crucial","çok önemli, kritik","Sleep is crucial for memory."],
+["decline","azalmak; reddetmek","Birth rates have declined."],
+["deliberately","kasıtlı olarak","He deliberately ignored it."],
+["deteriorate","kötüleşmek","His health deteriorated."],
+["diminish","azalmak, azaltmak","The pain diminished over time."],
+["disrupt","bozmak, sekteye uğratmak","The strike disrupted transport."],
+["distinct","belirgin, farklı","Two distinct groups."],
+["eliminate","ortadan kaldırmak","Eliminate unnecessary costs."],
+["emerge","ortaya çıkmak","New evidence has emerged."],
+["enhance","artırmak, geliştirmek","Music can enhance learning."],
+["ensure","sağlamak, garanti etmek","Ensure that the door is locked."],
+["evident","açık, belli","It is evident that he lied."],
+["exceed","aşmak","Demand exceeded supply."],
+["exploit","sömürmek; yararlanmak","Exploit natural resources."],
+["feasible","uygulanabilir","Is the plan feasible?"],
+["fluctuate","dalgalanmak","Prices fluctuate daily."],
+["hinder","engellemek","Bad roads hinder development."],
+["implement","uygulamak","Implement new policies."],
+["inevitable","kaçınılmaz","Change is inevitable."],
+["inherent","doğasında olan","Risks inherent in the job."],
+["initiate","başlatmak","Initiate a discussion."],
+["mitigate","hafifletmek","Mitigate the effects of drought."],
+["notion","kavram, fikir","The notion of freedom."],
+["obscure","belirsiz, karanlık; gizlemek","For obscure reasons."],
+["obtain","elde etmek","Obtain permission first."],
+["persist","sürmek, ısrar etmek","Symptoms may persist."],
+["precise","kesin, tam","Precise measurements."],
+["predominantly","ağırlıklı olarak","A predominantly rural area."],
+["prevalent","yaygın","Obesity is prevalent today."],
+["profound","derin, köklü","A profound effect."],
+["prohibit","yasaklamak","Smoking is prohibited."],
+["pursue","peşinden gitmek, sürdürmek","Pursue a career in law."],
+["reluctant","isteksiz","He was reluctant to help."],
+["retain","korumak, elde tutmak","Retain heat / retain information."],
+["scarce","kıt, az bulunur","Water is scarce in deserts."],
+["subsequent","sonraki","Subsequent studies confirmed it."],
+["substantial","önemli, büyük miktarda","A substantial increase."],
+["sufficient","yeterli","Sufficient sleep."],
+["thrive","gelişmek, serpilmek","Plants thrive in sunlight."],
+["trigger","tetiklemek","Stress can trigger migraines."],
+["undergo","geçirmek, maruz kalmak","Undergo surgery."],
+["utilize","kullanmak, yararlanmak","Utilize solar energy."],
+["vulnerable","savunmasız, hassas","Vulnerable to infection."],
+["widespread","yaygın","Widespread support."],
+["yield","ürün vermek; sağlamak","The study yielded results."],
+["consequently","sonuç olarak","Consequently, sales dropped."],
+["deplete","tüketmek","Deplete natural resources."],
+["impair","bozmak, zayıflatmak","Alcohol impairs judgment."],
+["refute","çürütmek","Refute an argument."],
+["vast","çok geniş, muazzam","A vast majority."]
+];
+const PHRASAL=[
+["carry out","yürütmek, gerçekleştirmek","Scientists carried out experiments."],
+["bring about","neden olmak","Technology brought about change."],
+["come up with","(fikir) bulmak","She came up with a solution."],
+["give up","vazgeçmek, bırakmak","Don't give up smoking halfway."],
+["put off","ertelemek","The meeting was put off."],
+["turn down","reddetmek","He turned down the offer."],
+["set up","kurmak","They set up a company."],
+["look into","incelemek, araştırmak","Police are looking into it."],
+["account for","açıklamak; oluşturmak","Women account for 60% of students."],
+["rule out","olasılık dışı bırakmak","Doctors ruled out cancer."],
+["point out","belirtmek, işaret etmek","He pointed out a mistake."],
+["break down","bozulmak; ayrıştırmak","Enzymes break down food."],
+["take over","devralmak","A rival took over the firm."],
+["cut down on","azaltmak","Cut down on sugar."],
+["run out of","tükenmek","We ran out of time."],
+["come across","rastlamak","I came across an old letter."],
+["make up","oluşturmak; uydurmak","Cells make up tissues."],
+["phase out","aşamalı olarak kaldırmak","Coal is being phased out."],
+["figure out","anlamak, çözmek","Figure out the answer."],
+["keep up with","ayak uydurmak","Keep up with technology."],
+["deal with","ilgilenmek, başa çıkmak","Deal with problems."],
+["result in","ile sonuçlanmak","The fire resulted in deaths."],
+["stem from","-den kaynaklanmak","Problems stem from poverty."],
+["call off","iptal etmek","The match was called off."]
+];
+const CONJ=[
+["although","-e rağmen (+cümle)"],["despite","-e rağmen (+isim)"],["whereas","oysa"],["unless","-medikçe"],
+["provided that","şartıyla"],["so that","-sın diye"],["due to","-den dolayı (+isim)"],["therefore","bu yüzden"],
+["moreover","üstelik"],["nevertheless","yine de"],["as long as","sürece"],["in case","ihtimaline karşı"],
+["otherwise","aksi halde"],["as soon as","-ir -mez"],["by the time","-diği zamana kadar"],["now that","madem ki, artık"],
+["whereby","vasıtasıyla, ki bununla"],["lest","-mesin diye"]
+];
+const GRAM=[
+{q:"_____ the heavy rain, the match was not cancelled.",o:["Although","Despite","Because","Unless","Whereas"],a:1,e:"Boşluktan sonra isim (the heavy rain) var → despite / in spite of."},
+{q:"_____ it was raining heavily, they went out.",o:["Despite","Due to","Although","In spite of","Because of"],a:2,e:"Arkasından tam cümle geliyor ve zıtlık var → although."},
+{q:"You will not pass the exam _____ you study regularly.",o:["if","unless","provided that","as long as","in case"],a:1,e:"Unless = if not. 'Düzenli çalışmadıkça geçemezsin.'"},
+{q:"Some people prefer tea, _____ others prefer coffee.",o:["whereas","so that","because","unless","therefore"],a:0,e:"İki karşıt durum kıyaslanıyor → whereas / while."},
+{q:"She saved money _____ she could travel abroad.",o:["so that","although","unless","whereas","despite"],a:0,e:"Amaç + can/could → so that."},
+{q:"Since 2010, the number of users _____ dramatically.",o:["increased","was increasing","has increased","had increased","increases"],a:2,e:"Since + geçmiş nokta → Present Perfect."},
+{q:"By the time the ambulance arrived, the patient _____.",o:["died","has died","had died","would die","dies"],a:2,e:"By the time + past → ana cümle Past Perfect."},
+{q:"By 2050, scientists _____ a cure for the disease.",o:["will have found","found","have found","had found","are finding"],a:0,e:"By + gelecek tarih → Future Perfect."},
+{q:"The theory, _____ was proposed in 1905, changed physics.",o:["that","who","which","whose","where"],a:2,e:"Virgülden sonra that kullanılmaz; nesne için which."},
+{q:"_____ I known about the problem, I would have helped.",o:["If","Had","Were","Should","Did"],a:1,e:"Type 3 devrik yapı: Had I known = If I had known."},
+{q:"The bridge _____ in 1890 and is still in use.",o:["built","was built","has built","had built","is building"],a:1,e:"Köprü kendini inşa etmez → passive; in 1890 → Simple Past passive."},
+{q:"Take an umbrella _____ it rains.",o:["unless","in case","whereas","so that","although"],a:1,e:"İhtimale karşı önlem → in case."},
+{q:"The flight was delayed _____ bad weather.",o:["because","although","due to","so that","whereas"],a:2,e:"Arkasından isim + sebep → due to / because of."},
+{q:"He studied hard; _____, he failed the test.",o:["therefore","moreover","nevertheless","consequently","thus"],a:2,e:"Beklenmedik sonuç (zıtlık) → nevertheless / however."},
+{q:"The scientist _____ research won the prize is from Turkey.",o:["who","whose","which","whom","that"],a:1,e:"Sahiplik (onun araştırması) → whose."},
+{q:"The new law _____ by parliament next month.",o:["will be passed","will pass","passed","has been passed","is passing"],a:0,e:"Gelecek + passive → will be V3."},
+{q:"Not only _____ the exam, but she also got the highest score.",o:["she passed","did she pass","she did pass","passed she","has passed she"],a:1,e:"Not only başta → devrik yapı: did she pass."},
+{q:"You can borrow my car _____ you drive carefully.",o:["unless","provided that","whereas","in case","although"],a:1,e:"Şart → provided that / as long as."},
+{q:"_____ he arrived home, he called his mother.",o:["As soon as","Unless","Whereas","Despite","So that"],a:0,e:"-ir -mez → as soon as."},
+{q:"Over the past decade, renewable energy _____ much cheaper.",o:["became","has become","had become","becomes","was becoming"],a:1,e:"Over the past decade → Present Perfect."}
+];
+
+// ---------- STORAGE ----------
+const LS=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const SS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let users=LS('yds_users')||['Ömer'];
+let cur=LS('yds_cur')||users[0];
+function blank(){return{known:[],ok:0,bad:0,min:0,days:{},last:null,streak:0}}
+function U(){let d=LS('yds_u_'+cur);if(!d){d=blank();SS('yds_u_'+cur,d)}return d}
+function saveU(d){SS('yds_u_'+cur,d)}
+const today=()=>new Date().toISOString().slice(0,10);
+function touch(d){const t=today();if(d.last!==t){const y=new Date(Date.now()-864e5).toISOString().slice(0,10);d.streak=(d.last===y)?d.streak+1:1;d.last=t}}
+
+const CHECK=["Kimlik (nüfus cüzdanı / pasaport), süresi geçmemiş","Sınav giriş belgesi (bina ve salon numarası)","Erken çık, binaya en geç 10:00 gibi gir","Telefon, akıllı saat vb. yanına alma","Kahvaltı yap, yanına etiketsiz şeffaf su şişesi al","Kalem ve silgi salonda veriliyor"];
+function renderCheck(){const c=LS('yds_check')||[];checklist.innerHTML=CHECK.map((t,i)=>`<label style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #334155;cursor:pointer"><input type="checkbox" ${c[i]?'checked':''} onchange="const c=LS('yds_check')||[];c[${i}]=this.checked;SS('yds_check',c)"> ${t}</label>`).join('')}
+
+// ---------- NAV ----------
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.getElementById(b.dataset.s).classList.add('on');window.scrollTo(0,0);refresh();
+});
+
+// ---------- HOME ----------
+function tick(){
+  const el=document.getElementById('countdown');
+  const diff=new Date('2026-11-22T10:15:00')-new Date();
+  if(diff<=0){el.textContent='Başarılar! 🍀';return}
+  const h=Math.floor(diff/36e5),m=Math.floor(diff%36e5/6e4);
+  el.textContent=`${h} sa ${m} dk`;
+}
+setInterval(tick,30000);
+function refresh(){renderTable()}
+
+// ---------- FLASHCARDS ----------
+let deckName='words',deck=[],ci=0;
+const DECKS={words:['Akademik Kelimeler',WORDS],phr:['Phrasal Verbs',PHRASAL]};
+deckTabs.innerHTML=Object.entries(DECKS).map(([k,v])=>`<button data-d="${k}" class="${k==='words'?'on':''}">${v[0]}</button>`).join('');
+deckTabs.querySelectorAll('button').forEach(b=>b.onclick=()=>{deckTabs.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');deckName=b.dataset.d;buildDeck()});
+hideKnown.onchange=buildDeck;
+function buildDeck(){
+  const d=U();deck=DECKS[deckName][1].filter(w=>!hideKnown.checked||!d.known.includes(w[0]));ci=0;showCard();
+}
+function showCard(){
+  flash.classList.remove('flip');
+  if(!deck.length){fWord.textContent='🎉 Hepsini biliyorsun!';fMean.textContent='';fEx.textContent='';cardPos.textContent='0/0';return}
+  const w=deck[ci%deck.length];
+  setTimeout(()=>{fWord.textContent=w[0];fMean.textContent=w[1];fEx.textContent='"'+w[2]+'"'},150);
+  cardPos.textContent=`${ci%deck.length+1} / ${deck.length}`;
+}
+function markCard(k){
+  if(!deck.length)return;const d=U(),w=deck[ci%deck.length];
+  if(k){if(!d.known.includes(w[0]))d.known.push(w[0]);touch(d);saveU(d);if(hideKnown.checked){deck.splice(ci%deck.length,1);if(deck.length)ci=ci%deck.length;showCard();refresh();return}}
+  else{d.known=d.known.filter(x=>x!==w[0]);saveU(d)}
+  ci++;showCard();refresh();
+}
+function shuffleDeck(){deck.sort(()=>Math.random()-.5);ci=0;showCard()}
+function renderTable(){
+  const q=(search.value||'').toLowerCase(),d=U();
+  wordTable.innerHTML='<tr><th>Kelime</th><th>Anlam</th><th></th></tr>'+[...WORDS,...PHRASAL].filter(w=>(w[0]+w[1]).toLowerCase().includes(q)).map(w=>`<tr><td><b>${w[0]}</b><br><span class="mut">${w[2]}</span></td><td>${w[1]}</td><td>${d.known.includes(w[0])?'✅':''}</td></tr>`).join('');
+}
+search.oninput=renderTable;
+
+// ---------- QUIZ ----------
+let qMode='vocab',sOk=0,sBad=0,qn=0;
+quizTabs.querySelectorAll('button').forEach(b=>b.onclick=()=>{quizTabs.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');qMode=b.dataset.m;sOk=sBad=qn=0;nextQ()});
+const pick=(a,n)=>[...a].sort(()=>Math.random()-.5).slice(0,n);
+function mkMC(list){
+  const ans=list[Math.floor(Math.random()*list.length)];
+  const rev=Math.random()<.35;
+  const opts=pick(list.filter(x=>x!==ans),4).concat([ans]).sort(()=>Math.random()-.5);
+  return rev?{q:`"<b>${ans[1]}</b>" İngilizcesi hangisi?`,o:opts.map(x=>x[0]),a:opts.indexOf(ans),e:ans[2]?`${ans[0]} — ${ans[2]}`:''}
+            :{q:`"<b>${ans[0]}</b>" ne demek?`,o:opts.map(x=>x[1]),a:opts.indexOf(ans),e:ans[2]?`Örnek: ${ans[2]}`:''};
+}
+function genQ(){
+  let m=qMode;if(m==='mix')m=pick(['vocab','conj','phr','gram','gram'],1)[0];
+  if(m==='vocab')return mkMC(WORDS);
+  if(m==='phr')return mkMC(PHRASAL);
+  if(m==='conj')return mkMC(CONJ);
+  const g=GRAM[Math.floor(Math.random()*GRAM.length)];
+  const idx=g.o.map((_,i)=>i).sort(()=>Math.random()-.5);
+  return{q:g.q.replace('_____','<b>_____</b>'),o:idx.map(i=>g.o[i]),a:idx.indexOf(g.a),e:g.e};
+}
+function nextQ(){
+  const Q=genQ();qn++;
+  qScore.textContent=`Doğru: ${sOk} · Yanlış: ${sBad}`;
+  qBar.style.width=(sOk+sBad?sOk/(sOk+sBad)*100:0)+'%';
+  qBox.innerHTML=`<div class="q">${qn}. ${Q.q}</div>`+Q.o.map((o,i)=>`<button class="opt" data-i="${i}">${'ABCDE'[i]}) ${o}</button>`).join('')+'<div id="qEx"></div>';
+  qBox.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    if(qBox.dataset.done==='1')return;qBox.dataset.done='1';
+    const i=+b.dataset.i,ok=i===Q.a,d=U();
+    qBox.querySelectorAll('.opt')[Q.a].classList.add('ok');if(!ok)b.classList.add('bad');
+    ok?(sOk++,d.ok++):(sBad++,d.bad++);d.days[today()]=(d.days[today()]||0)+1;touch(d);saveU(d);
+    qEx.innerHTML=(Q.e?`<div class="exp">${ok?'✅':'❌'} ${Q.e}</div>`:'')+`<div style="margin-top:10px;text-align:right"><button class="btn" onclick="nextQ()">Sonraki →</button></div>`;
+    qScore.textContent=`Doğru: ${sOk} · Yanlış: ${sBad}`;qBar.style.width=sOk/(sOk+sBad)*100+'%';refresh();
+  });
+  qBox.dataset.done='0';
+}
+
+// ---------- TIMER ----------
+let tLen=25*60,tLeft=tLen,tInt=null,tStartAt=0;
+timerTabs.querySelectorAll('button').forEach(b=>b.onclick=()=>{timerTabs.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');tLen=+b.dataset.t*60;resetTimer()});
+const fmt=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':':'')+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')};
+function toggleTimer(){
+  if(tInt){clearInterval(tInt);tInt=null;tStart.textContent='▶ Devam';return}
+  tStart.textContent='⏸ Duraklat';
+  tInt=setInterval(()=>{tLeft--;timer.textContent=fmt(tLeft);
+    if(tLeft%60===0&&tLen>5*60){const d=U();d.min++;touch(d);saveU(d)}
+    if(tLeft<=0){clearInterval(tInt);tInt=null;tStart.textContent='▶ Başlat';timer.textContent='Bitti! 🎉';try{new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=').play()}catch(e){}timer.textContent='Süre doldu! 👏';refresh()}
+  },1000);
+}
+function resetTimer(){clearInterval(tInt);tInt=null;tLeft=tLen;timer.textContent=fmt(tLeft);tStart.textContent='▶ Başlat'}
+
+// ---------- ÇS TARZI DENEME ----------
+const PASSAGE="The placebo effect refers to the improvement in a patient's condition that occurs after receiving a treatment with no active ingredient. For decades, it was regarded merely as a nuisance in clinical trials, something researchers had to control for. However, recent studies have shown that placebos can produce measurable changes in the brain, such as the release of natural painkillers. Interestingly, the effect seems to work even when patients know they are taking a placebo. Scientists now argue that, rather than being ignored, the placebo effect could be harnessed to improve conventional treatments.";
+const CLOZE="Honeybees play a vital role in agriculture. <b>(1)____</b> they pollinate about a third of the crops we eat, their decline has alarmed scientists worldwide. Pesticides, habitat loss and disease <b>(2)____</b> for the sharp drop in bee populations in recent years.";
+const EXAM=[
+{t:"Kelime",q:"The government has decided to ____ the use of plastic bags in order to reduce pollution.",o:["restrict","acquire","yield","assume","retain"],a:0,e:"restrict = kısıtlamak. Kirliliği azaltmak için poşet kullanımı kısıtlanır."},
+{t:"Kelime",q:"Due to the ____ of clean water in the region, many villagers suffer from preventable diseases.",o:["abundance","scarcity","accuracy","notion","yield"],a:1,e:"scarcity = kıtlık. 'Temiz su kıtlığı yüzünden' anlamı uyuyor; abundance (bolluk) tam tersi."},
+{t:"Phrasal Verb",q:"The committee will ____ the complaints carefully before making a final decision.",o:["look into","put off","run out of","give up","make up"],a:0,e:"look into = incelemek, araştırmak."},
+{t:"Gramer",q:"Since the invention of the printing press, knowledge ____ far more accessible to ordinary people.",o:["became","has become","had become","becomes","would become"],a:1,e:"Since + geçmişteki başlangıç noktası → Present Perfect."},
+{t:"Edat",q:"The success of the project depends largely ____ the cooperation of local communities.",o:["at","with","on","for","in"],a:2,e:"depend on kalıbı. Collocation'ları ezberlemek bu soruları bedavaya çevirir."},
+{t:"Cloze Test (1)",q:CLOZE+"<br><br>(1) için uygun seçenek?",o:["Since","Unless","Whereas","Despite","Even if"],a:0,e:"Sebep bildiriyor ve arkasından cümle geliyor → Since (= because). Despite isimle kullanılır."},
+{t:"Cloze Test (2)",q:CLOZE+"<br><br>(2) için uygun seçenek?",o:["have been blamed","blamed","are blaming","had blamed","will blame"],a:0,e:"Pesticides kimseyi suçlamaz, suçlanır → passive. 'in recent years' → Present Perfect passive."},
+{t:"Cümle Tamamlama",q:"Although many people believe that multitasking increases productivity, ____.",o:["research suggests that it actually reduces efficiency","they can do several things at once","it was first described in the 1990s","productivity is crucial for most companies","so they finish their work faster"],a:0,e:"Although → zıt bir fikir beklenir: 'insanlar artırır sanıyor AMA araştırmalar azalttığını gösteriyor'."},
+{t:"Cümle Tamamlama",q:"____, the city would have been completely flooded last spring.",o:["If the dam had not been built","Unless the dam is built","Because the dam was built","Although the dam was built","When the dam is built"],a:0,e:"would have been V3 → Type 3 If: If + had (not) V3."},
+{t:"Çeviri EN→TR",q:"<i>Despite recent advances in medicine, many diseases still remain incurable.</i>",o:["Tıptaki son gelişmelere rağmen birçok hastalık hâlâ tedavi edilemez durumdadır.","Tıpta son zamanlarda yaşanan gelişmeler sayesinde birçok hastalık artık tedavi edilebilmektedir.","Birçok hastalığın tedavi edilememesi, tıptaki son gelişmeleri engellememiştir.","Tıp son zamanlarda gelişse de bazı hastalıkların tedavisi bulunmuştur.","Tıptaki gelişmeler, birçok hastalığın tedavisiz kalmasına neden olmuştur."],a:0,e:"Despite = -e rağmen, still remain incurable = hâlâ tedavi edilemez. Önce bağlacı eşle, sonra yüklemi."},
+{t:"Çeviri TR→EN",q:"<i>Bu çalışmanın amacı, uyku eksikliğinin hafıza üzerindeki etkilerini araştırmaktır.</i>",o:["The aim of this study is to investigate the effects of sleep deprivation on memory.","This study shows that sleep deprivation has damaging effects on memory.","By investigating memory, this study aimed to reduce sleep deprivation.","The effects of memory on sleep deprivation were the main focus of the study.","Sleep deprivation, which affects memory, has been investigated in several studies."],a:0,e:"'amacı ... araştırmaktır' = the aim is to investigate. D'de etki yönü ters (hafızanın uykuya etkisi) — klasik çeldirici."},
+{t:"Okuma",q:"<div class='exp' style='margin:0 0 8px'>"+PASSAGE+"</div>According to the passage, placebos ____.",o:["can lead to real physiological changes in the brain","are more effective than conventional treatments","only work when patients are deceived","have always been regarded as valuable","contain small amounts of active ingredients"],a:0,e:"'placebos can produce measurable changes in the brain' cümlesi. C metinle çelişiyor (bilseler de işe yarıyor)."},
+{t:"Okuma",q:"(Yukarıdaki parçaya göre) It can be understood from the passage that scientists' view of the placebo effect ____.",o:["has shifted from seeing it as a problem to seeing it as a potential tool","has remained unchanged for decades","is based entirely on animal experiments","has led them to abandon clinical trials","is that it should be eliminated completely"],a:0,e:"Eskiden 'nuisance' (baş belası), şimdi 'could be harnessed' (faydalanılabilir) → görüş değişmiş."},
+{t:"Diyalog",q:"<b>Anna:</b> I heard you're quitting your job. Is that true?<br><b>Ben:</b> ____<br><b>Anna:</b> Well, it's a big risk, but I hope it works out for you.",o:["Yes, I've decided to start my own business.","No, I've never worked there before.","I'll call you as soon as I get home.","The weather has been terrible lately.","My boss went on holiday last week."],a:0,e:"Anna'nın 'big risk' demesi, Ben'in riskli bir karar açıkladığını gösteriyor."},
+{t:"Anlamca En Yakın",q:"<i>The new policy is unlikely to have any significant impact on unemployment rates.</i>",o:["It is doubtful that the new policy will considerably affect unemployment rates.","The new policy will certainly reduce unemployment.","Unemployment rates were the main cause of the new policy.","The new policy was designed solely to increase employment.","Without the new policy, unemployment would rise sharply."],a:0,e:"unlikely = doubtful, significant impact = considerably affect. Kesinlik derecesine dikkat: B 'certainly' diyor."},
+{t:"Paragraf Tamamlama",q:"Coffee is one of the most widely consumed beverages in the world. ____. For example, moderate consumption has been linked to a lower risk of type 2 diabetes. Nevertheless, excessive intake may lead to anxiety and sleep problems.",o:["Some studies suggest that it may offer certain health benefits","Tea, on the other hand, is grown mainly in Asia","Coffee prices dropped sharply last year","Many people dislike its bitter taste","It was once banned in several countries"],a:0,e:"Arkasından 'For example' + sağlık faydası geliyor → boşluk genel fikri (sağlık faydası) vermeli."},
+{t:"Anlam Bütünlüğünü Bozan",q:"(I) Volcanoes form where magma rises to the Earth's surface. (II) Most of them are located along the boundaries of tectonic plates. (III) The Ring of Fire around the Pacific contains about 75% of the world's active volcanoes. (IV) Tourism is an important source of income for many island nations. (V) Major eruptions can release ash and gases that affect the global climate.",o:["I","II","III","IV","V"],a:3,e:"Paragraf volkanlardan bahsediyor; IV turizme kayıyor."}
+];
+let exAns=[],exT0=0,exInt=null,exDone=false;
+function startExam(){
+  exAns=Array(EXAM.length).fill(null);exDone=false;exRes.innerHTML='';
+  exBox.innerHTML=EXAM.map((Q,n)=>`<div class="card" style="border:1px solid #334155" id="ex${n}"><span class="tag">${Q.t}</span><div class="q" style="margin-top:8px">${n+1}. ${Q.q}</div>`+Q.o.map((o,i)=>`<button class="opt" onclick="exPick(${n},${i})">${'ABCDE'[i]}) ${o}</button>`).join('')+`<div class="exd"></div></div>`).join('');
+  exT0=Date.now();clearInterval(exInt);exInt=setInterval(()=>{const s=Math.floor((Date.now()-exT0)/1000);exTime.textContent='⏱ '+fmt(s)},1000);
+  exProg.textContent=`0/${EXAM.length} cevaplandı`;exTime.textContent='⏱ 00:00';
+}
+function exPick(n,i){
+  if(exDone)return;exAns[n]=i;
+  document.querySelectorAll(`#ex${n} .opt`).forEach((b,j)=>b.style.borderColor=j===i?'var(--acc)':'#334155');
+  exProg.textContent=`${exAns.filter(x=>x!==null).length}/${EXAM.length} cevaplandı`;
+}
+function finishExam(){
+  if(exDone)return;exDone=true;clearInterval(exInt);
+  let ok=0,bad=0,empty=0;const d=U();
+  EXAM.forEach((Q,n)=>{
+    const bs=document.querySelectorAll(`#ex${n} .opt`),a=exAns[n];
+    bs[Q.a].classList.add('ok');
+    if(a===null)empty++;else if(a===Q.a)ok++;else{bad++;bs[a].classList.add('bad')}
+    document.querySelector(`#ex${n} .exd`).innerHTML=`<div class="exp">${a===Q.a?'✅':a===null?'⚪ Boş':'❌'} ${Q.e}</div>`;
+  });
+  d.ok+=ok;d.bad+=bad;d.days[today()]=(d.days[today()]||0)+ok+bad;touch(d);
+  const score=Math.round(ok/EXAM.length*100);d.bestExam=Math.max(d.bestExam||0,score);saveU(d);refresh();
+  const s=Math.floor((Date.now()-exT0)/1000);
+  exRes.innerHTML=`<div class="card" style="background:#0b3b52;margin-top:12px;text-align:center"><div class="big" style="font-size:2.6rem">${score} puan</div><p>✅ ${ok} doğru · ❌ ${bad} yanlış · ⚪ ${empty} boş · ⏱ ${fmt(s)}</p><p class="mut" style="margin-top:6px">Gerçek sınav temposu: 15 soru ≈ 34 dk. ${empty?'Unutma, yanlış doğruyu götürmüyor, boş bırakma!':''}</p><p class="mut">En iyi puanın: ${d.bestExam}</p></div>`;
+  exRes.scrollIntoView({behavior:'smooth'});
+}
+
+// ---------- INIT ----------
+startExam();
+renderCheck();tick();buildDeck();nextQ();refresh();
+</script>
+
