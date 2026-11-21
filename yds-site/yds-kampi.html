@@ -55,11 +55,37 @@ details p,details table{margin-top:8px;font-size:.9rem;line-height:1.55}
 .mut{color:var(--mut);font-size:.85rem}
 input[type=date],input[type=number]{background:var(--card2);color:var(--txt);border:1px solid #334155;border-radius:8px;padding:7px}
 .board div{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #334155}
+.pick{position:fixed;inset:0;z-index:20;background:rgba(2,6,23,.82);display:grid;place-items:center;padding:max(16px,env(safe-area-inset-left,0px))}
+.pickBox{background:var(--card);border:1px solid #334155;border-radius:16px;padding:20px;width:min(420px,100%)}
+.pickBox h2{font-size:1.25rem;margin-bottom:4px}
+.pickBox input{width:100%;background:var(--card2);color:var(--txt);border:1px solid #334155;border-radius:10px;padding:10px 12px;font-size:1rem}
+.pickName{background:var(--card2);color:var(--txt);border:1px solid #334155;border-radius:20px;padding:8px 14px;cursor:pointer;font-size:.95rem}
+.pickName:hover,.pickName:focus-visible{border-color:var(--acc)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 </style>
 <header>
   <h1>🎯 YDS <span>Kampı</span></h1>
   <p>Son gün tekrar modu · Yarın sınav, başarılar! 🍀</p>
+  <div class="user">
+    <label for="who" class="mut">Çalışan:</label>
+    <select id="who" aria-label="Kim çalışıyor"></select>
+    <button class="btn g" id="addWho" type="button" style="padding:6px 12px;font-size:.85rem">+ Yeni kişi</button>
+  </div>
 </header>
+
+<div id="namePick" class="pick" hidden>
+  <form class="pickBox" id="pickForm">
+    <h2>👋 Kim çalışıyor?</h2>
+    <p class="mut">Herkesin kelimeleri, quiz ve deneme sonuçları ayrı tutulur.</p>
+    <div class="row" id="pickNames" style="margin:12px 0"></div>
+    <input id="newName" maxlength="20" placeholder="Yeni isim yaz…" autocomplete="off">
+    <p class="mut" id="pickErr" style="color:var(--bad);min-height:1.2em"></p>
+    <div class="row" style="justify-content:flex-end">
+      <button class="btn g" type="button" id="pickCancel">Vazgeç</button>
+      <button class="btn" type="submit">Başla</button>
+    </div>
+  </form>
+</div>
 
 <main>
 <!-- ANA SAYFA -->
@@ -422,8 +448,8 @@ const GRAM=[
 // ---------- STORAGE ----------
 const LS=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
 const SS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let users=LS('yds_users')||['Ömer'];
-let cur=LS('yds_cur')||users[0];
+let users=LS('yds_users')||[];
+let cur=LS('yds_cur')||users[0]||'';
 function blank(){return{known:[],ok:0,bad:0,min:0,days:{},last:null,streak:0}}
 function U(){let d=LS('yds_u_'+cur);if(!d){d=blank();SS('yds_u_'+cur,d)}return d}
 function saveU(d){SS('yds_u_'+cur,d)}
@@ -431,7 +457,34 @@ const today=()=>new Date().toISOString().slice(0,10);
 function touch(d){const t=today();if(d.last!==t){const y=new Date(Date.now()-864e5).toISOString().slice(0,10);d.streak=(d.last===y)?d.streak+1:1;d.last=t}}
 
 const CHECK=["Kimlik (nüfus cüzdanı / pasaport), süresi geçmemiş","Sınav giriş belgesi (bina ve salon numarası)","Erken çık, binaya en geç 10:00 gibi gir","Telefon, akıllı saat vb. yanına alma","Kahvaltı yap, yanına etiketsiz şeffaf su şişesi al","Kalem ve silgi salonda veriliyor"];
-function renderCheck(){const c=LS('yds_check')||[];checklist.innerHTML=CHECK.map((t,i)=>`<label style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #334155;cursor:pointer"><input type="checkbox" ${c[i]?'checked':''} onchange="const c=LS('yds_check')||[];c[${i}]=this.checked;SS('yds_check',c)"> ${t}</label>`).join('')}
+const checkKey=()=>'yds_check_'+cur;
+function renderCheck(){const c=LS(checkKey())||[];checklist.innerHTML=CHECK.map((t,i)=>`<label style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #334155;cursor:pointer"><input type="checkbox" id="chk${i}" ${c[i]?'checked':''} onchange="const c=LS(checkKey())||[];c[${i}]=this.checked;SS(checkKey(),c)"> ${t}</label>`).join('')}
+
+// ---------- KİŞİ SEÇİMİ ----------
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function renderWho(){
+  who.innerHTML=users.map(u=>`<option ${u===cur?'selected':''}>${esc(u)}</option>`).join('');
+  pickNames.innerHTML=users.map(u=>`<button type="button" class="pickName" data-n="${esc(u)}">${esc(u)}</button>`).join('');
+  pickNames.querySelectorAll('.pickName').forEach(b=>b.onclick=()=>{setUser(b.dataset.n);closePick()});
+}
+function setUser(name){
+  cur=name;SS('yds_cur',cur);renderWho();
+  // everything below is per person
+  sOk=sBad=qn=0;renderCheck();buildDeck();nextQ();startExam();refresh();
+}
+function openPick(){pickErr.textContent='';newName.value='';pickCancel.hidden=!cur;namePick.hidden=false;setTimeout(()=>newName.focus(),50)}
+function closePick(){namePick.hidden=true}
+pickForm.onsubmit=e=>{
+  e.preventDefault();
+  const n=newName.value.trim();
+  if(!n){if(cur){closePick();return}pickErr.textContent='Bir isim yaz ya da listeden seç.';return}
+  const same=users.find(u=>u.toLocaleLowerCase('tr')===n.toLocaleLowerCase('tr'));
+  if(!same){users.push(n);SS('yds_users',users)}
+  setUser(same||n);closePick();
+};
+pickCancel.onclick=closePick;
+addWho.onclick=openPick;
+who.onchange=()=>setUser(who.value);
 
 // ---------- NAV ----------
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
@@ -581,7 +634,9 @@ function finishExam(){
 }
 
 // ---------- INIT ----------
+renderWho();
 startExam();
 renderCheck();tick();buildDeck();nextQ();refresh();
+if(!cur)openPick();
 </script>
 
